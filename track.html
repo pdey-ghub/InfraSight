@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfraSight | Track Complaint</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>InfraSight</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/user">My Complaints</a>
+        <a href="/track">Track Complaint</a>
+        <a href="/staff">Staff Portal</a>
+    </nav>
+</header>
+
+<main class="container">
+    <section class="card">
+        <h2>Track Your Complaint</h2>
+
+        <form id="trackForm">
+            <label for="complaintCode">Complaint ID</label>
+            <input type="text" id="complaintCode"
+                   placeholder="Example: INF-101" required>
+            <button type="submit">Track</button>
+        </form>
+
+        <div id="trackResult"></div>
+    </section>
+</main>
+
+<footer>
+    <p>InfraSight | Infrastructure Defect Monitoring</p>
+</footer>
+
+<script>
+document.getElementById("trackForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const code = document.getElementById("complaintCode").value.trim();
+    const result = document.getElementById("trackResult");
+
+    result.textContent = "Searching...";
+
+    try {
+        const response = await fetch(
+            `/api/complaints/${encodeURIComponent(code)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            result.textContent = data.error || "Complaint not found.";
+            return;
+        }
+
+        result.innerHTML = "";
+
+        const heading = document.createElement("h3");
+        heading.textContent = data.complaint_code;
+
+        const details = document.createElement("p");
+        details.textContent = `Defect: ${data.defect_type}`;
+
+        const location = document.createElement("p");
+        location.textContent = `Location: ${data.location}`;
+
+        const status = document.createElement("p");
+        status.textContent = `Status: ${data.status}`;
+
+        const priority = document.createElement("p");
+        priority.textContent = `Priority: ${data.priority}`;
+
+        result.append(heading, details, location, status, priority);
+
+    } catch (error) {
+        result.textContent = "Unable to connect to the server.";
+    }
+});
+</script>
+
+</body>
+</html>

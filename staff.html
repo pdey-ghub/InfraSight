@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfraSight | Staff Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>InfraSight - Staff Portal</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/user">My Complaints</a>
+        <a href="/track">Track Complaint</a>
+        <a href="/staff">Staff Portal</a>
+    </nav>
+</header>
+
+<main class="container">
+    <h2>Staff Dashboard</h2>
+
+    <section class="stats">
+        <div class="card">
+            <h3>Total</h3>
+            <p id="total">0</p>
+        </div>
+        <div class="card">
+            <h3>Pending</h3>
+            <p id="pending">0</p>
+        </div>
+        <div class="card">
+            <h3>In Progress</h3>
+            <p id="in_progress">0</p>
+        </div>
+        <div class="card">
+            <h3>Resolved</h3>
+            <p id="resolved">0</p>
+        </div>
+    </section>
+
+    <h2>All Complaints</h2>
+    <div id="staffComplaints">Loading...</div>
+</main>
+
+<footer>
+    <p>InfraSight | Infrastructure Defect Monitoring</p>
+</footer>
+
+<script>
+async function loadDashboard() {
+    try {
+        const statsResponse = await fetch("/api/stats");
+        const stats = await statsResponse.json();
+
+        Object.keys(stats).forEach(key => {
+            document.getElementById(key).textContent = stats[key];
+        });
+
+        const response = await fetch("/api/complaints");
+        const complaints = await response.json();
+
+        const container = document.getElementById("staffComplaints");
+        container.innerHTML = "";
+
+        if (!complaints.length) {
+            container.textContent = "No complaints available.";
+            return;
+        }
+
+        complaints.forEach(c => {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = `${c.complaint_code} - ${c.defect_type}`;
+
+            const details = document.createElement("p");
+            details.textContent =
+                `${c.location} | ${c.priority} | Current: ${c.status}`;
+
+            const select = document.createElement("select");
+
+            ["Pending", "In Progress", "Resolved"].forEach(status => {
+                const option = document.createElement("option");
+                option.value = status;
+                option.textContent = status;
+                if (status === c.status) option.selected = true;
+                select.appendChild(option);
+            });
+
+            const button = document.createElement("button");
+            button.textContent = "Update Status";
+
+            button.addEventListener("click", async () => {
+                button.disabled = true;
+
+                try {
+                    const update = await fetch(
+                        `/api/complaints/${encodeURIComponent(c.complaint_code)}`,
+                        {
+                            method: "PATCH",
+                            headers: {"Content-Type": "application/json"},
+                            body: JSON.stringify({status: select.value})
+                        }
+                    );
+
+                    const result = await update.json();
+
+                    if (!update.ok) {
+                        alert(result.error || "Update failed");
+                        return;
+                    }
+
+                    alert("Status updated successfully!");
+                    loadDashboard();
+
+                } catch (error) {
+                    alert("Could not connect to server.");
+                } finally {
+                    button.disabled = false;
+                }
+            });
+
+            card.append(heading, details, select, button);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        document.getElementById("staffComplaints").textContent =
+            "Unable to load dashboard.";
+    }
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>

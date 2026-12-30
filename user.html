@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfraSight | My Complaints</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>InfraSight</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/user">My Complaints</a>
+        <a href="/track">Track Complaint</a>
+        <a href="/staff">Staff Portal</a>
+    </nav>
+</header>
+
+<main class="container">
+    <h2>Complaint Dashboard</h2>
+    <p>View all submitted infrastructure complaints.</p>
+
+    <div id="complaintList" class="complaint-list">
+        Loading complaints...
+    </div>
+</main>
+
+<footer>
+    <p>InfraSight | Infrastructure Defect Monitoring</p>
+</footer>
+
+<script>
+async function loadComplaints() {
+    const container = document.getElementById("complaintList");
+
+    try {
+        const response = await fetch("/api/complaints");
+        const complaints = await response.json();
+
+        if (!complaints.length) {
+            container.textContent = "No complaints submitted yet.";
+            return;
+        }
+
+        container.innerHTML = "";
+
+        complaints.forEach(c => {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = c.complaint_code;
+
+            const details = document.createElement("p");
+            details.textContent =
+                `${c.defect_type} | ${c.location} | ${c.status}`;
+
+            const priority = document.createElement("p");
+            priority.textContent = `Priority: ${c.priority}`;
+
+            card.append(heading, details, priority);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = "Unable to load complaints.";
+    }
+}
+
+loadComplaints();
+</script>
+
+</body>
+</html>

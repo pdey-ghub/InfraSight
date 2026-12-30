@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfraSight | Report a Defect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>InfraSight</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/user">My Complaints</a>
+        <a href="/track">Track Complaint</a>
+        <a href="/staff">Staff Portal</a>
+    </nav>
+</header>
+
+<main class="container">
+    <section class="hero">
+        <h2>Building Defect Reporting System</h2>
+        <p>Report infrastructure defects and help improve campus safety.</p>
+    </section>
+
+    <section class="card">
+        <h2>Submit a Complaint</h2>
+
+        <form id="complaintForm" enctype="multipart/form-data">
+            <label for="name">Your Name</label>
+            <input type="text" id="name" name="name" required>
+
+            <label for="location">Location</label>
+            <input type="text" id="location" name="location"
+                   placeholder="Building, hall, room..." required>
+
+            <label for="description">Description</label>
+            <textarea id="description" name="description"
+                      rows="4" required></textarea>
+
+            <label for="image">Upload Defect Image</label>
+            <input type="file" id="image" name="image"
+                   accept="image/png,image/jpeg" required>
+
+            <button type="submit">Submit Complaint</button>
+        </form>
+
+        <div id="message"></div>
+    </section>
+</main>
+
+<footer>
+    <p>InfraSight | Infrastructure Defect Monitoring</p>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
